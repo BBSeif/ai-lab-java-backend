@@ -20,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 
 
+
 @RestController 
-@RequestMapping 
+@RequestMapping ("/api/orders")
 public class OrderController {
     private final OrderService orderService;
 
@@ -43,5 +44,11 @@ public ResponseEntity<Long> create(@Valid @RequestBody CreateOrderRequest reques
             .path("/{id}").buildAndExpand(order.getId()).toUri();
     return ResponseEntity.created(location).body(order.getId());
 }
+
+    // @GetMapping("/orders")
+    // public List<Order> getOrders(@RequestParam String param) {
+    //     return new String();
+    // }
+    
 
 }
