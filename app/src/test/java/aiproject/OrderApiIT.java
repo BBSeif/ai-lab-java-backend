@@ -1,14 +1,10 @@
 package aiproject;
 
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-
 import aiproject.entity.Category;
 import aiproject.entity.Product;
 import aiproject.repository.CategoryRepository;
@@ -27,12 +23,13 @@ import org.springframework.http.MediaType;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Testcontainers
+// @Testcontainers
+@Import(TestContainerConfig.class)
 class OrderApiIT {
 
-    @Container
-    @ServiceConnection                       // URL, логин и пароль подставятся в datasource сами
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
+    // @Container
+    // @ServiceConnection                       // URL, логин и пароль подставятся в datasource сами
+    // static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
 
     @Autowired MockMvc mockMvc;
     @Autowired JdbcTemplate jdbc;
@@ -77,8 +74,14 @@ class OrderApiIT {
                   {"productId":999999999,"quantity":1}]}
                 """.formatted(productId);
 
+        // mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+        //         .andExpect(status().isNotFound());
+
+
         mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isNotFound());
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("999999999")));
 
         assertEquals(0, count("orders"));          // заказ, вставленный в начале метода, откатился
         assertEquals(0, count("order_item"));
