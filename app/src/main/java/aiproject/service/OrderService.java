@@ -1,7 +1,10 @@
 package aiproject.service;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import aiproject.entity.CreateOrderRequest;
@@ -12,6 +15,7 @@ import aiproject.entity.OrderItemRequest;
 import aiproject.entity.OrderView;
 import aiproject.entity.Product;
 import aiproject.handler.ProductNotFoundException;
+import aiproject.message.OrderCreatedEvent;
 import aiproject.repository.OrderRepository;
 import aiproject.repository.ProductRepository;
 import jakarta.transaction.Transactional;
@@ -19,12 +23,13 @@ import jakarta.transaction.Transactional;
 @Service 
 public class OrderService {
     private final OrderRepository orderRepository;
-
     private final ProductRepository productRepository;
+    private final ApplicationEventPublisher events;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository) {
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, ApplicationEventPublisher events) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.events = events;
     }
 
     @Transactional
@@ -40,7 +45,7 @@ public class OrderService {
         }
 
 
-        @Transactional
+@Transactional
 public Order createOrder(CreateOrderRequest req) {
     Order order = new Order();
     order.setCustomerEmail(req.customerEmail());
@@ -55,7 +60,11 @@ public Order createOrder(CreateOrderRequest req) {
         item.setUnitPrice(p.getPrice());
         order.addItem(item);
     }
-    return order;   // позиции сохранятся каскадом при коммите
+
+    events.publishEvent(new OrderCreatedEvent(
+            UUID.randomUUID(), order.getId(), order.getCustomerEmail(), Instant.now()));
+            
+    return order;
 }
 
 }

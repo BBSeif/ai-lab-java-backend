@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import aiproject.entity.CreateOrderRequest;
@@ -25,6 +26,7 @@ import aiproject.entity.OrderItemRequest;
 import aiproject.entity.OrderStatus;
 import aiproject.entity.Product;
 import aiproject.handler.ProductNotFoundException;
+import aiproject.message.OrderCreatedEvent;
 import aiproject.repository.OrderRepository;
 import aiproject.repository.ProductRepository;
 import aiproject.service.OrderService;
@@ -34,6 +36,7 @@ class OrderServiceTest {
     @Mock OrderRepository orderRepository;
     @Mock ProductRepository productRepository;
     @InjectMocks OrderService orderService;
+    @Mock ApplicationEventPublisher events;
 
     @Test
     void createOrder_copiesProductPriceIntoItems() {
@@ -54,6 +57,7 @@ class OrderServiceTest {
         assertEquals(2, first.getQuantity());
         assertSame(result, first.getOrder());           // двусторонняя связь выставлена
         verify(orderRepository).saveAndFlush(any(Order.class));
+        verify(events).publishEvent(any(OrderCreatedEvent.class));
     }
 
     @Test

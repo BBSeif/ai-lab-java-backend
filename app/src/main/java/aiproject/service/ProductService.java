@@ -3,18 +3,26 @@ package aiproject.service;
 import java.math.BigDecimal;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import aiproject.dto.ProductRequest;
+import aiproject.entity.Category;
 import aiproject.entity.Product;
+import aiproject.handler.CategoryNotFoundException;
+import aiproject.repository.CategoryRepository;
 import aiproject.repository.ProductRepository;
+import jakarta.transaction.Transactional;
 
 @Service
 public class ProductService {
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     public Iterable<Product> getAllProducts(Pageable pageable) {
@@ -25,9 +33,24 @@ public class ProductService {
         return productRepository.findById(id).orElse(null);
     }
 
-    public Product createProduct(Product product) {
+
+    @Transactional
+    @CacheEvict(cacheNames = "categoryStats", key = "'all'")
+    public Product createProduct(ProductRequest request) {
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new CategoryNotFoundException(request.categoryId()));
+
+        Product product = new Product();
+        product.setName(request.name());
+        product.setPrice(request.price());
+        product.setCategory(category);
         return productRepository.save(product);
     }
+
+
+    // public Product createProduct(Product product) {
+    //     return productRepository.save(product);
+    // }
 
     public Product updateProduct(Long id, Product updatedProduct) {
         return productRepository.findById(id)

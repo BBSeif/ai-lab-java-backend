@@ -14,6 +14,51 @@ services:
       test: ["CMD-SHELL", "pg_isready -U aiproject -d aiproject"]
       interval: 5s
       retries: 10
+  redis:
+    image: redis:7-alpine
+    container_name: aiproject-redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: aiproject-rabbit
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"      # AMQP
+      - "127.0.0.1:15672:15672"    # веб-интерфейс управления
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # app:
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #     rabbitmq:
+  #       condition: service_healthy
+  #   environment:
+  #     SPRING_DATA_REDIS_HOST: redis
+  #     SPRING_RABBITMQ_HOST: rabbitmq
+  #     SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+  #     SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
 
 volumes:
   pgdata:
+  redis:
+  rabbitmq:

@@ -15,10 +15,22 @@ spring:
     show-sql: true
     properties:
       hibernate:
-        format_sql: true
+        "[format_sql]": true
   flyway:
     enabled: true
-
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: aiproject
+    password: change-me
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 1s
+          multiplier: 2
+  
 
 
 springdoc:
