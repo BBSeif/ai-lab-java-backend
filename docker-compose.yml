@@ -58,6 +58,13 @@ services:
   #     SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
 
 
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+    interval: 10s
+    timeout: 3s
+    retries: 10
+    start_period: 40s
+
 volumes:
   pgdata:
   redis:

@@ -38,3 +38,21 @@ springdoc:
     path: /swagger-ui.html
     operations-sorter: method
 
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always          # только для разработки
+      probes:
+        enabled: true               # включает /health/liveness и /health/readiness
+      group:
+        readiness:
+          include: readinessState,db,rabbit,redis
+  metrics:
+    tags:
+      application: ${spring.application.name}
